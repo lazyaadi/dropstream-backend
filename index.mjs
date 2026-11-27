@@ -1726,7 +1726,7 @@ io.on("connection", (socket) => {
 
     let existingWs = workspaces[workspaceName];
 
-    if (!existingWs && !isCreating) {
+    if (!existingWs) {
       const loadedWs = await loadRoomFromDB(workspaceName);
       if (loadedWs) {
         workspaces[workspaceName] = loadedWs;
