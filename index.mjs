@@ -1907,7 +1907,11 @@ if (!isCreating) {
     }
     socket.data.currentWorkspace = workspaceName;
 
-    ws.sockets.set(socket.id, { name: userName, displayName: userName, role, email });
+    const storedMember = Array.isArray(ws.members)
+      ? ws.members.find(m => normalizeEmail(m?.email) === email)
+      : null;
+    const trustedName = normalizeText(storedMember?.name) || userName;
+    ws.sockets.set(socket.id, { name: trustedName, displayName: trustedName, role, email });
     socket.join(workspaceName);
 
     try {
@@ -1916,13 +1920,7 @@ if (!isCreating) {
       if (pending) { clearTimeout(pending); pendingLeaveTimers.delete(leaveKey); }
     } catch (err) {}
 
-    const memberKey = email;
-    const existingMember = ws.members.find(m => normalizeEmail(m?.email) === memberKey);
-    if (existingMember && existingMember.name !== userName) {
-      existingMember.name = userName;
-      existingMember.displayName = userName;
-      await saveRoomToDB(workspaceName);
-    }
+
 
     const joinedProfile = await getHydratedUserProfile(email);
     const { isPro: joinedUserIsPro, proExpiresAt: joinedUserProExpiresAt } = resolveActiveProState(joinedProfile ? { ...joinedProfile } : null);
